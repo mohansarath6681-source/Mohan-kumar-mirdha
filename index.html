@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0756a5"><title>Digital World App</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--blue:#0756a5;--dark:#12365a;--bg:#eef4fb}*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:#172b43}
+header{background:linear-gradient(120deg,#06488e,#1685d5);color:white;padding:20px 16px 24px}header h1{margin:0;font-size:23px}header p{margin:6px 0 0;font-size:13px}
+main{max-width:900px;margin:auto;padding:14px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tabs button,.action{border:0;border-radius:9px;padding:12px 15px;background:#dceafb;color:#06488e;font-weight:bold;cursor:pointer}.tabs button.active,.primary{background:var(--blue);color:white}
+.panel{background:white;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px #18385b12}.panel h2{font-size:18px;margin:0 0 14px;color:var(--dark)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-size:13px;font-weight:bold;color:#38516d}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd8e7;border-radius:8px;font:inherit;background:#fff}textarea{min-height:65px}.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.action{padding:11px 14px}.muted{color:#65778c;font-size:12px;line-height:1.5}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#edf5ff;padding:12px;border-radius:10px}.stat b{display:block;font-size:20px;color:var(--blue);margin-top:5px}.list{width:100%;border-collapse:collapse;font-size:13px}.list th,.list td{padding:9px;border-bottom:1px solid #e5edf5;text-align:left}.list th{color:#42617f}
+.hidden{display:none!important}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.stats{grid-template-columns:1fr 1fr}}
+@media print{body{background:white}.no-print,header,main>.tabs,main>.panel:not(.print-area){display:none!important}main{padding:0;max-width:none}.print-area{display:block!important;box-shadow:none;border:0;padding:0;margin:0}.receipt{width:100%;min-height:260mm;padding:12mm;border:1px solid #222;color:#111}.receipt h1{text-align:center;font-size:23px;margin:0}.receipt .sub{text-align:center;margin:4px 0 15px;font-size:12px}.receipt h2{text-align:center;border-top:2px solid #111;border-bottom:1px solid #111;padding:8px;margin:10px 0}.receipt table{width:100%;border-collapse:collapse;margin-top:12px}.receipt td{padding:9px;border:1px solid #777}.receipt .amount{font-size:20px;font-weight:bold}.receipt .foot{margin-top:55px;display:flex;justify-content:space-between}.receipt .small{font-size:11px}}
+</style></head>
+<body>
+<header><h1>🌐 DIGITAL WORLD</h1><p>Computer Education Center · Gandajori</p></header>
+<main>
+<div class="tabs no-print">
+<button class="active" data-tab="home">Dashboard</button><button data-tab="coaching">Coaching Receipt</button><button data-tab="service">Service Slip</button><button data-tab="records">Records</button>
+</div>
+<section id="home" class="panel">
+<h2>Admin Dashboard</h2><div class="stats">
+<div class="stat">आज की कुल प्राप्ति<b id="todayTotal">₹0</b></div><div class="stat">Coaching<b id="coachTotal">₹0</b></div><div class="stat">Digital Service<b id="serviceTotal">₹0</b></div>
+</div><p class="muted">यह ऐप आपके इसी मोबाइल/ब्राउज़र में डेटा सेव करता है। नियमित रूप से Backup डाउनलोड करें।</p>
+<div class="buttons"><button class="action primary" onclick="showTab('coaching')">+ Coaching Receipt</button><button class="action" onclick="showTab('service')">+ Service Slip</button><button class="action" onclick="backup()">Backup Download</button><label class="action" for="restoreFile">Backup Restore</label><input id="restoreFile" class="hidden" type="file" accept="application/json" onchange="restore(event)"></div>
+</section>
+<section id="coaching" class="panel hidden">
+<h2>Coaching Fee Receipt</h2>
+<div class="grid">
+<div class="field"><label>Receipt No.</label><input id="cReceipt" readonly></div><div class="field"><label>Date</label><input id="cDate" type="date"></div>
+<div class="field"><label>Student Name *</label><input id="cName" placeholder="विद्यार्थी का नाम"></div><div class="field"><label>Father / Guardian</label><input id="cFather"></div>
+<div class="field"><label>Mobile</label><input id="cMobile" inputmode="numeric"></div><div class="field"><label>Class / Course</label><select id="cCourse"><option>Class 5</option><option>Class 6</option><option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option><option>CCA</option><option>DTP</option><option>ADCA</option><option>Tally Prime With GST</option><option>Other</option></select></div>
+<div class="field"><label>Monthly / Course Fee (₹)</label><input id="cFee" type="number" min="0" value="250"></div><div class="field"><label>Paid Amount (₹) *</label><input id="cPaid" type="number" min="0" value="250"></div>
+<div class="field"><label>Payment Mode</label><select id="cMode"><option>Cash</option><option>UPI</option><option>Bank</option></select></div><div class="field"><label>Month / Purpose</label><input id="cMonth" placeholder="जैसे December 2026"></div>
+<div class="field full"><label>Remarks</label><textarea id="cRemark"></textarea></div>
+</div><div class="buttons"><button class="action primary" onclick="makeReceipt('coaching')">Save & A4 Print Preview</button><button class="action" onclick="clearForm('coaching')">Clear</button></div>
+<p class="muted">पहले से भरी फीस: Class 5–8 ₹250, Class 9–10 ₹300। जरूरत के अनुसार बदल सकते हैं।</p>
+</section>
+<section id="service" class="panel hidden">
+<h2>Digital Service Customer Slip</h2><div class="grid">
+<div class="field"><label>Slip No.</label><input id="sReceipt" readonly></div><div class="field"><label>Date</label><input id="sDate" type="date"></div>
+<div class="field"><label>Customer Name *</label><input id="sName"></div><div class="field"><label>Mobile</label><input id="sMobile" inputmode="numeric"></div>
+<div class="field"><label>Service Name *</label><select id="sService"><option>Aadhaar Print</option><option>PAN Apply</option><option>Voter ID Service</option><option>Ayushman Card</option><option>Income Certificate</option><option>Caste Certificate</option><option>Residential Certificate</option><option>Electricity Bill Payment</option><option>Mobile Recharge</option><option>E-Shram Card</option><option>Passport Size Photo</option><option>Xerox / Lamination</option><option>Online Form</option><option>Other</option></select></div>
+<div class="field"><label>Service Charge (₹)</label><input id="sFee" type="number" min="0" value="20"></div><div class="field"><label>Received Amount (₹)</label><input id="sPaid" type="number" min="0" value="20"></div>
+<div class="field"><label>Payment Mode</label><select id="sMode"><option>Cash</option><option>UPI</option><option>Bank</option></select></div><div class="field"><label>Application / Reference No.</label><input id="sRef"></div>
+<div class="field full"><label>Remarks</label><textarea id="sRemark"></textarea></div>
+</div><div class="buttons"><button class="action primary" onclick="makeReceipt('service')">Save & A4 Print Preview</button><button class="action" onclick="clearForm('service')">Clear</button></div>
+</section>
+<section id="records" class="panel hidden"><h2>Saved Records</h2><div class="buttons no-print"><button class="action" onclick="exportCSV()">Download CSV</button><button class="action" onclick="backup()">Backup JSON</button></div><div style="overflow:auto"><table class="list"><thead><tr><th>No.</th><th>Date</th><th>Type</th><th>Name</th><th>Details</th><th>Paid</th></tr></thead><tbody id="recordRows"></tbody></table></div></section>
+<section id="printArea" class="panel print-area hidden"><div class="receipt" id="receiptContent"></div><div class="buttons no-print"><button class="action primary" onclick="window.print()">Print A4</button><button class="action" onclick="showTab('home')">Dashboard</button></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), today=()=>new Date().toISOString().slice(0,10);
+let records=JSON.parse(localStorage.getItem('dw_records')||'[]');
+function showTab(id){document.querySelectorAll('main>section').forEach(x=>x.classList.add('hidden'));$('printArea').classList.add('hidden');$(id).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='records')renderRecords();if(id==='home')dashboard();}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function nextNo(type){return (type==='coaching'?'CR-':'DS-')+String(records.length+1).padStart(4,'0')}
+function init(){['cDate','sDate'].forEach(x=>$(x).value=today());$('cReceipt').value=nextNo('coaching');$('sReceipt').value=nextNo('service');$('cCourse').onchange=()=>{$('cFee').value=['Class 5','Class 6','Class 7','Class 8'].includes($('cCourse').value)?250:['Class 9','Class 10'].includes($('cCourse').value)?300:$('cFee').value};dashboard()}
+function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function makeReceipt(type){
+ let p=type==='coaching',v=(id)=>$(id).value.trim();
+ let r=p?{no:v('cReceipt'),date:v('cDate'),type:'Coaching Fee',name:v('cName'),father:v('cFather'),mobile:v('cMobile'),detail:v('cCourse'),fee:+v('cFee'),paid:+v('cPaid'),mode:v('cMode'),purpose:v('cMonth'),ref:'',remark:v('cRemark')}:
+ {no:v('sReceipt'),date:v('sDate'),type:'Digital Service',name:v('sName'),father:'',mobile:v('sMobile'),detail:v('sService'),fee:+v('sFee'),paid:+v('sPaid'),mode:v('sMode'),purpose:'',ref:v('sRef'),remark:v('sRemark')};
+ if(!r.name||!Number.isFinite(r.paid)||r.paid<0){alert('कृपया नाम और सही Paid Amount भरें।');return}
+ r.balance=Math.max(0,r.fee-r.paid);r.created=Date.now();records.push(r);localStorage.setItem('dw_records',JSON.stringify(records));
+ $('receiptContent').innerHTML=`<h1>DIGITAL WORLD</h1><div class="sub">COMPUTER EDUCATION CENTER · Gandajori<br>Phone: 8797668195</div><h2>${p?'COACHING FEE RECEIPT':'DIGITAL SERVICE CUSTOMER SLIP'}</h2><table><tr><td><b>Receipt No.</b></td><td>${safe(r.no)}</td><td><b>Date</b></td><td>${safe(r.date)}</td></tr><tr><td><b>Name</b></td><td colspan="3">${safe(r.name)}</td></tr>${p?`<tr><td><b>Father / Guardian</b></td><td colspan="3">${safe(r.father)}</td></tr>`:''}<tr><td><b>Mobile</b></td><td colspan="3">${safe(r.mobile)}</td></tr><tr><td><b>${p?'Class / Course':'Service'}</b></td><td colspan="3">${safe(r.detail)}</td></tr>${p?`<tr><td><b>Month / Purpose</b></td><td colspan="3">${safe(r.purpose)}</td></tr>`:`<tr><td><b>Reference No.</b></td><td colspan="3">${safe(r.ref)}</td></tr>`}<tr><td><b>Total Charge</b></td><td>₹${r.fee.toFixed(2)}</td><td><b>Paid</b></td><td class="amount">₹${r.paid.toFixed(2)}</td></tr><tr><td><b>Balance</b></td><td colspan="3" class="amount">₹${r.balance.toFixed(2)}</td></tr><tr><td><b>Payment Mode</b></td><td colspan="3">${safe(r.mode)}</td></tr><tr><td><b>Remarks</b></td><td colspan="3">${safe(r.remark)}</td></tr></table><p style="margin-top:18px">Amount received: <b>₹${r.paid.toFixed(2)}</b> (${safe(r.mode)})</p><div class="foot"><span>Customer / Student Signature</span><span>Authorized Signature</span></div><p class="small">Thank you for choosing Digital World.</p>`;
+ $('printArea').classList.remove('hidden');window.scrollTo(0,0);dashboard();
+}
+function clearForm(t){let ids=t==='coaching'?['cName','cFather','cMobile','cMonth','cRemark']:['sName','sMobile','sRef','sRemark'];ids.forEach(i=>$(i).value='');if(t==='coaching'){$('cPaid').value=250;$('cFee').value=250;$('cReceipt').value=nextNo(t)}else{$('sPaid').value=20;$('sFee').value=20;$('sReceipt').value=nextNo(t)}}
+function dashboard(){let d=today(),sum=arr=>arr.filter(x=>x.date===d).reduce((a,x)=>a+x.paid,0);$('todayTotal').textContent='₹'+sum(records);$('coachTotal').textContent='₹'+sum(records.filter(x=>x.type==='Coaching Fee'));$('serviceTotal').textContent='₹'+sum(records.filter(x=>x.type==='Digital Service'))}
+function renderRecords(){$('recordRows').innerHTML=records.slice().reverse().map(r=>`<tr><td>${safe(r.no)}</td><td>${safe(r.date)}</td><td>${safe(r.type)}</td><td>${safe(r.name)}</td><td>${safe(r.detail)}</td><td>₹${r.paid.toFixed(2)}</td></tr>`).join('')||'<tr><td colspan="6">अभी कोई रिकॉर्ड नहीं है।</td></tr>'}
+function backup(){let b=new Blob([JSON.stringify(records,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='digital-world-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let d=JSON.parse(rd.result);if(!Array.isArray(d))throw 0;records=d;localStorage.setItem('dw_records',JSON.stringify(records));dashboard();alert('Backup restore हो गया।')}catch{alert('गलत Backup file।')}};rd.readAsText(f)}
+function exportCSV(){let rows=[['Receipt','Date','Type','Name','Mobile','Detail','Charge','Paid','Balance','Mode'],...records.map(r=>[r.no,r.date,r.type,r.name,r.mobile,r.detail,r.fee,r.paid,r.balance,r.mode])];let csv=rows.map(x=>x.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='digital-world-records.csv';a.click();URL.revokeObjectURL(a.href)}
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+init();
+</script></body></html>
